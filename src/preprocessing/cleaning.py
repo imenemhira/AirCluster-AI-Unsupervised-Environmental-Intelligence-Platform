@@ -2,8 +2,7 @@ import pandas as pd
 import numpy as np
 from src.data.ingestion import get_data
 def cleaning_data(data : pd.DataFrame)-> pd.DataFrame :
-    data=get_data(data)
-    df_clean=data.copy()
+    df_clean=get_data(data)
     df_clean=df_clean.drop(columns=['No'])
     numerical_cols=df_clean.select_dtypes(include=np.number).columns
     df_clean = df_clean.sort_values(
@@ -24,4 +23,5 @@ def cleaning_data(data : pd.DataFrame)-> pd.DataFrame :
     )
     df_clean = df_clean.dropna()
     df_clean = df_clean.drop_duplicates()
-    df_clean.to_csv('data/processed/cleaned_data.csv',index=False)
+    return df_clean
+    
