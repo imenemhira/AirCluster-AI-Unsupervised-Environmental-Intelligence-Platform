@@ -1,26 +1,14 @@
 import pandas as pd
 import numpy as np
 
+from sklearn.base import BaseEstimator, TransformerMixin
 
-def remove_unnecessary_columns(data):
+
+def cleaning_data(data: pd.DataFrame) -> pd.DataFrame:
+
     df = data.copy()
-    return df.drop(columns=['No'], errors='ignore')
 
-
-def remove_duplicates(data):
-    df = data.copy()
-    return df.drop_duplicates()
-
-
-def sort_data(data):
-    df = data.copy()
-    return df.sort_values(
-        ['station', 'year', 'month', 'day', 'hour']
-    )
-
-
-def fill_numerical_missing(data):
-    df = data.copy()
+    df = df.drop(columns=['No'], errors='ignore')
 
     numerical_cols = df.select_dtypes(
         include=np.number
@@ -31,12 +19,6 @@ def fill_numerical_missing(data):
         .transform(lambda x: x.ffill(limit=3))
     )
 
-    return df
-
-
-def fill_categorical_missing(data):
-    df = data.copy()
-
     df['wd'] = (
         df.groupby('station')['wd']
         .transform(lambda x: x.ffill(limit=3))
@@ -45,12 +27,10 @@ def fill_categorical_missing(data):
     return df
 
 
-def cleaning_data(data):
+class CleaningTransformer(BaseEstimator, TransformerMixin):
 
-    df = remove_unnecessary_columns(data)
-    df = remove_duplicates(df)
-    df = sort_data(df)
-    df = fill_numerical_missing(df)
-    df = fill_categorical_missing(df)
+    def fit(self, X, y=None):
+        return self
 
-    return df.reset_index(drop=True)
+    def transform(self, X):
+        return cleaning_data(X)
