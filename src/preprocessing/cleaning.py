@@ -1,28 +1,56 @@
 import pandas as pd
 import numpy as np
-from src.data.ingestion import get_data
-from pathlib import Path
-def cleaning_data(input_path: Path)-> pd.DataFrame :
-    df_clean=get_data(input_path)
-    df_clean=df_clean.drop(columns=['No'])
-    numerical_cols=df_clean.select_dtypes(include=np.number).columns
-    df_clean = df_clean.sort_values(
-    ['station', 'year', 'month', 'day', 'hour']
-)
-    df_clean[numerical_cols] = (
-    df_clean.groupby('station')[numerical_cols]
-    .transform(lambda x: x.interpolate(method='linear', limit=3))
-)
 
-    df_clean['wd'] = (
-    df_clean.groupby('station')['wd']
-    .transform(lambda x: x.ffill(limit=3))
-)
-    df_clean[numerical_cols] = (
-        df_clean.groupby('station')[numerical_cols]
-        .transform(lambda x: x.ffill(limit=3).bfill(limit=3))
+
+def remove_unnecessary_columns(data):
+    df = data.copy()
+    return df.drop(columns=['No'], errors='ignore')
+
+
+def remove_duplicates(data):
+    df = data.copy()
+    return df.drop_duplicates()
+
+
+def sort_data(data):
+    df = data.copy()
+    return df.sort_values(
+        ['station', 'year', 'month', 'day', 'hour']
     )
-    df_clean = df_clean.dropna()
-    df_clean = df_clean.drop_duplicates()
-    return df_clean
-    
+
+
+def fill_numerical_missing(data):
+    df = data.copy()
+
+    numerical_cols = df.select_dtypes(
+        include=np.number
+    ).columns.difference(['year', 'month', 'day', 'hour'])
+
+    df[numerical_cols] = (
+        df.groupby('station')[numerical_cols]
+        .transform(lambda x: x.ffill(limit=3))
+    )
+
+    return df
+
+
+def fill_categorical_missing(data):
+    df = data.copy()
+
+    df['wd'] = (
+        df.groupby('station')['wd']
+        .transform(lambda x: x.ffill(limit=3))
+    )
+
+    return df
+
+
+def cleaning_data(data):
+
+    df = remove_unnecessary_columns(data)
+    df = remove_duplicates(df)
+    df = sort_data(df)
+    df = fill_numerical_missing(df)
+    df = fill_categorical_missing(df)
+
+    return df.reset_index(drop=True)

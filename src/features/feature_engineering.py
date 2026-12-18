@@ -15,4 +15,5 @@ def create_time_features(data: pd.DataFrame) -> pd.DataFrame:
     df = data.copy()
 
     df['day_of_week'] = df['datetime'].dt.dayofweek
+    df = df.sort_values(['datetime', 'station']).reset_index(drop=True)
     return df
