@@ -1,8 +1,9 @@
 import pandas as pd
 import numpy as np
+from src.data.ingestion import get_data
 def create_datetime(data: pd.DataFrame) -> pd.DataFrame:
-
-    df = data.copy()
+ 
+    df = get_data()
 
     df['datetime'] = pd.to_datetime(
         df[['year', 'month', 'day', 'hour']]

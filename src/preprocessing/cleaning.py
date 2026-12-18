@@ -1,8 +1,9 @@
 import pandas as pd
 import numpy as np
 from src.data.ingestion import get_data
-def cleaning_data(data : pd.DataFrame)-> pd.DataFrame :
-    df_clean=get_data(data)
+from pathlib import Path
+def cleaning_data(input_path: Path)-> pd.DataFrame :
+    df_clean=get_data(input_path)
     df_clean=df_clean.drop(columns=['No'])
     numerical_cols=df_clean.select_dtypes(include=np.number).columns
     df_clean = df_clean.sort_values(
